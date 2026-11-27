@@ -1,3 +1,3 @@
-# Forge integration status
+# Fabric 1.21.11 and 1.21.10 integrations
 
-Scaffolding only. No entrypoint, mod metadata, Minecraft dependencies, screen hooks, or version build is implemented yet. Do not describe this directory as a working Forge mod until it has target-specific client integration and build/game-test coverage.
+Both targets are implemented as separate version-specific Fabric builds under `fabric1211/` and `fabric1210/`. They use Java 21 and the remapping Loom plugin, with exact Minecraft-version metadata. Development clients for both versions loaded MT+ successfully. Interactive inventory gesture testing remains pending for these targets.

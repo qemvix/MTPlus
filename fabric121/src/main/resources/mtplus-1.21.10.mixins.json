@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.mtplus.fabric121.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": ["HandledScreenAccess"],
+  "injectors": {"defaultRequire": 1}
+}

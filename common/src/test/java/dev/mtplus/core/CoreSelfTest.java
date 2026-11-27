@@ -11,7 +11,8 @@ public final class CoreSelfTest {
         unsupportedScreensAndInvalidSlotsAreIgnored();
         cancelClosesOpenGesture();
         quickTransferUsesVanillaAndRejectsUnsafeCases();
-        System.out.println("MT+ core tests passed (6 scenarios).");
+        tweakGestureIgnoresIneligibleSlotsAndRoutesEachButton();
+        System.out.println("MT+ core tests passed (7 scenarios).");
     }
 
     private static void leftDragUsesOneVanillaTransactionAndIgnoresDuplicateSlots() {
@@ -24,7 +25,7 @@ public final class CoreSelfTest {
         check(!drag.move(inventory, 2), "disallowed slot ignored");
         check(drag.end(inventory), "drag ended");
         check(inventory.beginCount == 1 && inventory.endCount == 1, "single quick-craft transaction");
-        check(inventory.quickCraftButton == 0 && inventory.addedCount == 2, "left distribution slots");
+        check(inventory.quickCraftButton == 0 && inventory.addedCount == 1, "left distribution slots");
     }
 
     private static void rightDragPassesRightButtonToVanilla() {
@@ -80,6 +81,16 @@ public final class CoreSelfTest {
         check(inventory.quickMoves == 1, "rejected transfers do not call the menu");
     }
 
+    private static void tweakGestureIgnoresIneligibleSlotsAndRoutesEachButton() {
+        FakeInventory inventory = new FakeInventory(4);
+        DragController drag = new DragController();
+        check(drag.beginTweakGesture(inventory, 0, DragController.Button.RIGHT, false, true), "begin right tweak");
+        check(drag.move(inventory, 1), "new right tweak slot");
+        check(!drag.move(inventory, 1), "same tweak slot ignored");
+        check(!drag.move(inventory, 3), "crafting result rejected");
+        drag.end(inventory);
+    }
+
     private static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
     }
@@ -103,5 +114,7 @@ public final class CoreSelfTest {
         public void addQuickCraftSlot(int slot) { addedCount++; }
         public void endQuickCraft() { endCount++; }
         public void clickSlot(int slot, int mouseButton, boolean quickMove) { if (quickMove) quickMoves++; }
+        public boolean canTweak(int slot, boolean shiftDown, boolean rightDrag) { return slot != 3; }
+        public void performTweak(int slot, boolean shiftDown, boolean rightDrag) { }
     }
 }

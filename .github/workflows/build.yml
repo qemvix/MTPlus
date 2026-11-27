@@ -12,9 +12,21 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
-      - name: Verify core and requested version matrix
+          gradle-version: '9.6.0'
+      - name: Build and test shared core plus all Fabric 26.x modules
         run: gradle --no-daemon clean check build
+
+  legacy-forge-189:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Build Forge 1.8.9 module
+        working-directory: legacy
+        run: ./gradlew --no-daemon clean build

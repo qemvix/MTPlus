@@ -1,10 +1,18 @@
 pluginManagement {
     repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
         mavenCentral()
     }
 }
 
 rootProject.name = 'MTPlus'
-include(':common')
+include(':common', ':fabric', ':fabric26_2', ':fabric26_1', ':fabric26_1_1', ':fabric26_1_2', ':fabric1211', ':fabric1210')
 project(':common').projectDir = file('common')
+project(':fabric').projectDir = file('fabric')
+project(':fabric26_2').projectDir = file('fabric26_2')
+project(':fabric26_1').projectDir = file('fabric26_1')
+project(':fabric26_1_1').projectDir = file('fabric26_1_1')
+project(':fabric26_1_2').projectDir = file('fabric26_1_2')
+project(':fabric1211').projectDir = file('fabric1211')
+project(':fabric1210').projectDir = file('fabric1210')

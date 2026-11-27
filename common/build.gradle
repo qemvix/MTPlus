@@ -23,4 +23,5 @@ tasks.register('testCore', JavaExec) {
     mainClass = 'dev.mtplus.core.CoreSelfTest'
 }
 
+tasks.named('test') { enabled = false }
 tasks.named('check') { dependsOn 'testCore' }

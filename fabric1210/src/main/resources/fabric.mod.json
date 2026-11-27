@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "mtplus",
+  "version": "${version}",
+  "name": "MT+",
+  "description": "Client-side inventory mouse controls built around vanilla container transactions.",
+  "authors": ["MT+ contributors", "Mouse Tweaks contributors (inspiration; BSD-3-Clause)"],
+  "license": "BSD-3-Clause",
+  "environment": "client",
+  "mixins": ["mtplus-1.21.10.mixins.json"],
+  "entrypoints": {"client": ["dev.mtplus.fabric121.MTPlusFabric"]},
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "fabric-api": "*",
+    "minecraft": "=1.21.10",
+    "java": ">=21"
+  }
+}

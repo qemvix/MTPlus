@@ -1,48 +1,93 @@
 # MT+
 
-MT+ is a planned, clean rewrite of MouseTweaks-style inventory input behavior. This repository currently contains a tested, Java 8-compatible shared gesture engine and project/version matrix; it is **not yet a distributable Minecraft mod**. Loader entrypoints, version-specific Minecraft menu adapters, configuration UI, and game integration are not complete. No mod JARs are produced by the present build.
+MT+ is an independent rewrite of MouseTweaks-style inventory mouse controls. The release includes Fabric builds for Minecraft 26.3, 26.2, 26.1.2, 26.1.1, 26.1, 1.21.11, and 1.21.10, plus a Forge build for 1.8.9. Development-client startup has been verified for 26.3, 26.2, 1.21.11, and 1.21.10; the 1.8.9 Forge client was also launched successfully. Interactive gesture testing is user-reported for 1.8.9; full inventory behavior testing remains pending for the other targets.
 
-## Intended behavior
+## Fabric 26.x features
 
-The common core recognizes drag gestures and delegates all inventory changes to the host game's normal menu transaction APIs. Its current primitives cover left/right quick-craft drags, shift-drag quick-moves, and a guarded single-slot quick-transfer request, with duplicate-slot suppression and defensive bounds/screen checks. Keeping mutation server-authoritative lets Minecraft enforce item stack limits, slot predicates, container semantics, and server restrictions.
+- Left-button drag of an item picked up from a slot: merge into compatible non-empty stacks, or hold Shift to vanilla quick-move matching stacks.
+- Right-button drag while holding an item: place one item in each eligible slot.
+- Uses vanilla container-screen click handling so Minecraft and the server remain authoritative for container mutation.
+- Startup-loaded JSON config in `config/mtplus.json` (all options default to `true`).
 
-## Requested target matrix
+The current integration only hooks `AbstractContainerScreen`-based screens. It skips crafting result slots for drag operations. It does not yet implement scrolling quick-transfer, an in-game config screen, or interactive game tests.
 
-The release goal is exactly these 18 Java Edition versions (and explicitly excludes 1.9–1.20.6):
+## Current target matrix
 
-`26.3`, `26.2`, `26.1.2`, `26.1.1`, `26.1`, `1.21.11`, `1.21.10`, `1.21.9`, `1.21.8`, `1.21.7`, `1.21.6`, `1.21.5`, `1.21.4`, `1.21.3`, `1.21.2`, `1.21.1`, `1.21`, `1.8.9`.
+The requested targets are Minecraft Java `26.3`, `26.2`, `26.1.2`, `26.1.1`, `26.1`, `1.21.11`, and `1.21.10`, plus Forge `1.8.9`. Plain `1.21.0` and the other 1.21.x releases are out of scope. All targets now have isolated loader modules.
 
-This matrix is **declared, not yet implemented or verified as compatible**. Modern loader artifacts and APIs vary across game releases, and 1.8.9 needs its own legacy toolchain and game integration. Do not install this core-only source as a mod.
+Fabric loader modules compile for all five 26.x targets and both 1.21.11 and 1.21.10 targets. Forge 1.8.9 builds independently under Java 8 with its legacy ForgeGradle 2.1 toolchain. Each JAR is version-specific; install only the matching artifact for your Minecraft version.
 
-## Loaders
+## Supported build targets
 
-The planned module boundaries are Fabric, Forge, NeoForge, and a separate legacy integration. The directories are scaffolding only; no loader currently contains an entrypoint or a Minecraft dependency. Loader support and exact per-version assignments remain to be established by integration work and CI builds.
+| Minecraft | Loader | Loader/API baseline | Build task / module |
+|---|---|---|---|
+| 26.3 | Fabric | Loader 0.20.1, API 0.167.0+26.3 | `:fabric:build` |
+| 26.2 | Fabric | Loader 0.19.3, API 0.161.0+26.2 | `:fabric26_2:build` |
+| 26.1 | Fabric | Loader 0.18.4, API 0.145.1+26.1 | `:fabric26_1:build` |
+| 26.1.1 | Fabric | Loader 0.18.4, API 0.145.4+26.1.1 | `:fabric26_1_1:build` |
+| 26.1.2 | Fabric | Loader 0.18.4, API 0.155.3+26.1.2 | `:fabric26_1_2:build` |
+| 1.21.11 | Fabric | Loader 0.18.4, API 0.141.6+1.21.11 | `fabric1211/` |
+| 1.21.10 | Fabric | Loader 0.18.4, API 0.138.4+1.21.10 | `fabric1210/` |
+| 1.8.9 | Forge | Forge 11.15.1.2318 | `legacy/` (Java 8) |
 
-## Installation and configuration
+The 26.x modules use Java 25 and the Gradle 9.6 wrapper. The 26.3 and 26.2 modules passed development-client startup; 26.1 and patch builds are compile/package verified (patch builds received light checks only). The 1.21.11 and 1.21.10 development clients loaded MT+. Forge 1.8.9 compiles/packages with Java 8, and the Forge development client loaded MT+.
 
-There are no installable releases or in-game configuration screen yet. Configuration behavior has not been exposed. Sensible intended defaults are to enable supported drag and quick-move gestures and to leave unsupported/custom screens untouched.
+## Install
 
-## Known limitations
+Install only the JAR matching your Minecraft version. For Fabric, install Fabric Loader and the matching Fabric API in that game instance, then copy the version-specific JAR from the GitHub release into its `mods` folder. For Forge 1.8.9, use Forge 11.15.1.2318 and the matching Forge JAR. Do not install more than one MT+ version JAR in the same instance.
 
-- No Minecraft client integration, hooks/mixins, metadata, or distributable JARs.
-- No quick-transfer-on-wheel implementation, configurable key/button bindings, or GUI config screen.
-- Custom containers must be opted in only by adapters that can safely use their native menu click handling.
-- No compatibility claim for any of the listed Minecraft versions or loaders until the matching integration builds and runs game tests.
+The root Gradle wrapper verifies the shared core and builds all seven Fabric targets:
+
+```sh
+./gradlew clean check build
+```
+
+Forge 1.8.9 has a separate legacy toolchain and must be built from `legacy/` with a Java 8 JDK:
+
+```sh
+cd legacy
+./gradlew clean build
+```
+
+Artifacts are under each module's `build/libs/` directory.
+
+## Configuration
+
+The file is created in the game config directory at first client startup:
+
+```json
+{
+  "leftDrag": true,
+  "rightDrag": true,
+  "shiftDrag": true
+}
+```
+
+- `leftDrag`: enable left-drag actions after picking up a stack from a slot.
+- `rightDrag`: enable right-drag one-item placement while holding a stack.
+- `shiftDrag`: enable Shift-left-drag quick-move actions.
+
+For Fabric versions, changes are loaded at startup; restart the client after editing. Forge 1.8.9 uses `config/mtplus.cfg` with equivalent left-drag, right-drag, and Shift-drag options. No in-game settings screen is provided.
 
 ## Build and tests
 
-Requires a JDK 8+ runtime and Gradle (the GitHub Actions workflow provisions Gradle 8.10.2). From this directory:
-
 ```sh
-gradle check
+./gradlew clean check build
 ```
 
-The `common` module targets Java 8 bytecode, does not need a Minecraft download, and runs dependency-free executable regression checks. The root `build` task produces only the common library/source JAR, not a mod. `checkMatrix` validates that the declared release matrix remains exactly the requested set. These checks do not constitute Minecraft/loader builds.
+This verifies the shared core regression suite and compiles/packages all five 26.x Fabric modules. The separate 1.21.x and legacy Forge builds live in `fabric121*` and `legacy/` respectively.
 
-## Performance design
+## Performance notes
 
-The interaction core uses fixed primitive state (no per-frame collections, reflection, or slot searches). It ignores repeated movement events within the same slot and validates slot bounds before forwarding actions. Actual per-version profiling and frame-time/input-latency measurements require completed game adapters and have not been performed. Correctness takes precedence: slot legality and all item mutation remain owned by vanilla/server menu code.
+The common gesture logic uses fixed primitive state and avoids per-frame list creation or reflection. Fabric screen state is associated with each open screen, repeated movement within the current slot is ignored, and the mouse hit-test only runs while an input gesture is active. Slot safety checks are performed at event time rather than cached across inventory changes. No game profiling has been performed yet.
+
+## Known limitations
+
+- All seven Fabric modules compile. Development-client startup was verified for 26.3, 26.2, 1.21.11, and 1.21.10; the other 26.x artifacts were compile/package checked (the 26.1.1/26.1.2 builds received light checks). Forge 1.8.9 compiles/packages and loaded in the Forge development client.
+- Wheel quick-transfer and in-game configuration UI are not present.
+- Fabric input integration is designed for vanilla container-screen subclasses. Nonstandard custom screens are left alone.
+- Forge 1.8.9 was tested by the user in-game; gesture correctness for the other Minecraft versions has not been manually validated. Compile success does not prove live interaction behavior.
 
 ## Credits and license
 
-MT+ is an independent rewrite inspired by the user-visible functionality of the original [Mouse Tweaks](https://github.com/YaLTeR/MouseTweaks) project by Ivan Molodetskikh and its contributors. The inspected original project is licensed under the BSD 3-Clause License. This repository retains the required copyright attribution and BSD terms. The core implementation here was written afresh; it does not copy original source files or assets.
+MT+ is a fresh implementation inspired by the user-facing inventory behavior of the original [Mouse Tweaks](https://github.com/YaLTeR/MouseTweaks) project by Ivan Molodetskikh and contributors. The inspected original source is BSD 3-Clause licensed. Required attribution and terms are retained in [`LICENSE`](LICENSE); original source files and assets are not copied into this project.
