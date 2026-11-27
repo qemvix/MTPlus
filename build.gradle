@@ -1,0 +1,30 @@
+plugins {
+    id 'base'
+}
+
+allprojects {
+    group = 'dev.mtplus'
+    version = '1.0.0'
+    repositories { mavenCentral() }
+}
+
+tasks.register('buildMatrix') {
+    group = 'build'
+    description = 'Build the standalone common core and validate the declared loader/version matrix.'
+    dependsOn ':common:build'
+}
+
+tasks.register('checkMatrix') {
+    group = 'verification'
+    description = 'Check the declared Minecraft release matrix for completeness and exclusions.'
+    doLast {
+        def expected = ['26.3','26.2','26.1.2','26.1.1','26.1','1.21.11','1.21.10','1.21.9','1.21.8','1.21.7','1.21.6','1.21.5','1.21.4','1.21.3','1.21.2','1.21.1','1.21','1.8.9']
+        def declared = file('versions.txt').readLines().findAll { it && !it.startsWith('#') }
+        if (declared != expected) throw new GradleException("Version matrix mismatch: ${declared}")
+        if (declared.any { it.startsWith('1.9') || it.startsWith('1.10') || it.startsWith('1.11') || it.startsWith('1.12') || it.startsWith('1.13') || it.startsWith('1.14') || it.startsWith('1.15') || it.startsWith('1.16') || it.startsWith('1.17') || it.startsWith('1.18') || it.startsWith('1.19') || it.startsWith('1.20') }) throw new GradleException('An explicitly excluded Minecraft version was declared')
+        println "Declared ${declared.size()} requested Minecraft versions."
+    }
+}
+
+tasks.named('check') { dependsOn 'checkMatrix', ':common:check' }
+tasks.named('build') { dependsOn 'check' }

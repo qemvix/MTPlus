@@ -1,0 +1,26 @@
+plugins {
+    id 'java-library'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+
+jar { archiveBaseName = 'mtplus-common' }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 8
+}
+
+tasks.register('testCore', JavaExec) {
+    group = 'verification'
+    description = 'Runs dependency-free executable tests for the shared interaction core.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.mtplus.core.CoreSelfTest'
+}
+
+tasks.named('check') { dependsOn 'testCore' }
