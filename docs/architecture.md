@@ -12,7 +12,7 @@
 - `legacy`: isolated 1.8.9 integration, compiled with a compatible legacy Gradle/Forge toolchain and Java target, without modern loader APIs.
 - `common`: shared gesture semantics and tests.
 
-These integration modules are currently scaffolding. No version has a complete integration.
+These integration modules are currently scaffolding. No version has a complete integration. `QuickTransfer` exposes a guarded single-slot request to the same vanilla quick-move path used by ordinary shift-click; it does not emulate slot routing.
 
 ## Compatibility matrix policy
 

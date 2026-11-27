@@ -4,7 +4,7 @@ MT+ is a planned, clean rewrite of MouseTweaks-style inventory input behavior. T
 
 ## Intended behavior
 
-The common core recognizes drag gestures and delegates all inventory changes to the host game's normal menu transaction APIs. Its current primitives cover left/right quick-craft drags and shift-drag quick-moves, with duplicate-slot suppression and defensive bounds/screen checks. Keeping mutation server-authoritative lets Minecraft enforce item stack limits, slot predicates, container semantics, and server restrictions.
+The common core recognizes drag gestures and delegates all inventory changes to the host game's normal menu transaction APIs. Its current primitives cover left/right quick-craft drags, shift-drag quick-moves, and a guarded single-slot quick-transfer request, with duplicate-slot suppression and defensive bounds/screen checks. Keeping mutation server-authoritative lets Minecraft enforce item stack limits, slot predicates, container semantics, and server restrictions.
 
 ## Requested target matrix
 
@@ -37,7 +37,7 @@ Requires a JDK 8+ runtime and Gradle (the GitHub Actions workflow provisions Gra
 gradle check
 ```
 
-The `common` module targets Java 8 bytecode, does not need a Minecraft download, and runs dependency-free executable regression checks. `checkMatrix` validates that the declared release matrix remains exactly the requested set. These checks do not constitute Minecraft/loader builds.
+The `common` module targets Java 8 bytecode, does not need a Minecraft download, and runs dependency-free executable regression checks. The root `build` task produces only the common library/source JAR, not a mod. `checkMatrix` validates that the declared release matrix remains exactly the requested set. These checks do not constitute Minecraft/loader builds.
 
 ## Performance design
 

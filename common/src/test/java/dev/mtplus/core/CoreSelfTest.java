@@ -10,7 +10,8 @@ public final class CoreSelfTest {
         shiftDragQuickMovesOnlyNewValidSlots();
         unsupportedScreensAndInvalidSlotsAreIgnored();
         cancelClosesOpenGesture();
-        System.out.println("MT+ core tests passed (5 scenarios).");
+        quickTransferUsesVanillaAndRejectsUnsafeCases();
+        System.out.println("MT+ core tests passed (6 scenarios).");
     }
 
     private static void leftDragUsesOneVanillaTransactionAndIgnoresDuplicateSlots() {
@@ -65,6 +66,18 @@ public final class CoreSelfTest {
         drag.cancel(inventory);
         drag.cancel(inventory);
         check(inventory.endCount == 1 && !drag.isActive(), "cancel is idempotent");
+    }
+
+    private static void quickTransferUsesVanillaAndRejectsUnsafeCases() {
+        FakeInventory inventory = new FakeInventory(4);
+        check(QuickTransfer.move(inventory, 0, true), "valid quick transfer requested");
+        check(inventory.quickMoves == 1, "transfer delegates to vanilla quick-move");
+        inventory.cursor = true;
+        check(!QuickTransfer.move(inventory, 1, true), "held cursor stack prevents conflicting transfer");
+        inventory.cursor = false;
+        check(!QuickTransfer.move(inventory, 3, true), "craft result is not quick transferred");
+        check(!QuickTransfer.move(inventory, 0, false), "unsupported screen is untouched");
+        check(inventory.quickMoves == 1, "rejected transfers do not call the menu");
     }
 
     private static void check(boolean condition, String message) {
